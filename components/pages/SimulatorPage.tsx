@@ -89,9 +89,9 @@ export default function SimulatorPage({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '1100px', margin: '0 auto' }}>
       {/* Title section */}
       <div>
-        <div style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+        <h2 style={{ fontSize: '22px', fontWeight: '800', color: 'var(--text-primary)', margin: 0, letterSpacing: '-0.02em' }}>
           Airport Disruption Simulation Studio
-        </div>
+        </h2>
         <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '4px' }}>
           Induce airport closures, schedule ground stops, and trigger deterministic cascade propagation across 70 flights and 16 aircraft rotations.
         </div>
@@ -99,7 +99,7 @@ export default function SimulatorPage({
 
       {/* Preset cards */}
       <div>
-        <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', letterSpacing: '0.08em', marginBottom: '12px' }}>
+        <div style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-secondary)', letterSpacing: '0.08em', marginBottom: '12px' }}>
           OFFICIAL HACKATHON BENCHMARK PRESETS (CLICK ANY TO LOAD)
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '14px' }}>
@@ -109,6 +109,10 @@ export default function SimulatorPage({
               <div
                 key={p.name}
                 onClick={() => applyPreset(p)}
+                role="button"
+                tabIndex={0}
+                aria-pressed={isSelected}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') applyPreset(p); }}
                 style={{
                   background: isSelected ? 'rgba(0, 212, 255, 0.08)' : 'var(--bg-card)',
                   border: `1px solid ${isSelected ? 'var(--accent-cyan)' : 'var(--border-color)'}`,
@@ -121,8 +125,8 @@ export default function SimulatorPage({
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '16px' }}>{p.airport === 'BOM' ? '⚡' : p.airport === 'DEL' ? '🌫️' : '⚠️'}</span>
-                    <span style={{ fontSize: '14px', fontWeight: '700', color: isSelected ? 'var(--accent-cyan)' : 'var(--text-primary)' }}>
+                    <span style={{ fontSize: '16px' }} aria-hidden="true">{p.airport === 'BOM' ? '⚡' : p.airport === 'DEL' ? '🌫️' : '⚠️'}</span>
+                    <span style={{ fontSize: '14px', fontWeight: '800', color: isSelected ? 'var(--accent-cyan)' : 'var(--text-primary)' }}>
                       {p.airport} · {p.type} ({p.durationMinutes}m)
                     </span>
                   </div>
@@ -139,17 +143,19 @@ export default function SimulatorPage({
 
       {/* Custom configuration builder */}
       <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '14px', padding: '24px' }}>
-        <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--accent-cyan)', letterSpacing: '0.08em', marginBottom: '18px' }}>
+        <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--accent-cyan)', letterSpacing: '0.08em', marginBottom: '18px' }}>
           CUSTOM DISRUPTION PARAMETERS
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '20px' }}>
           {/* Target Airport */}
           <div>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+            <label htmlFor="target-airport-select" style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '8px' }}>
               Target Airport
             </label>
             <select
+              id="target-airport-select"
+              aria-label="Target Airport"
               value={selectedAirport}
               onChange={(e) => {
                 setSelectedAirport(e.target.value);
@@ -181,10 +187,12 @@ export default function SimulatorPage({
 
           {/* Disruption Type */}
           <div>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+            <label htmlFor="disruption-type-select" style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '8px' }}>
               Disruption Event Type
             </label>
             <select
+              id="disruption-type-select"
+              aria-label="Disruption Event Type"
               value={disruptionType}
               onChange={(e) => {
                 setDisruptionType(e.target.value);
@@ -211,10 +219,12 @@ export default function SimulatorPage({
 
           {/* Disruption Start Time */}
           <div>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '8px' }}>
+            <label htmlFor="disruption-start-time" style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '8px' }}>
               Disruption Start Time (IST)
             </label>
             <input
+              id="disruption-start-time"
+              aria-label="Disruption Start Time in IST"
               type="time"
               value={startTime}
               onChange={(e) => {
@@ -237,14 +247,16 @@ export default function SimulatorPage({
           {/* Duration Slider */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <label style={{ fontSize: '12px', fontWeight: '600', color: 'var(--text-secondary)' }}>
+              <label htmlFor="disruption-duration-slider" style={{ fontSize: '12px', fontWeight: '700', color: 'var(--text-secondary)' }}>
                 Closure Duration
               </label>
-              <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--accent-cyan)' }}>
+              <span style={{ fontSize: '13px', fontWeight: '800', color: 'var(--accent-cyan)' }}>
                 {duration} minutes ({Math.floor(duration / 60)}h {duration % 60}m)
               </span>
             </div>
             <input
+              id="disruption-duration-slider"
+              aria-label={`Closure duration ${duration} minutes`}
               type="range"
               min="30"
               max="300"
@@ -266,18 +278,19 @@ export default function SimulatorPage({
         </div>
 
         {/* Action Button */}
-        <div style={{ marginTop: '28px', display: 'flex', gap: '14px', alignItems: 'center' }}>
+        <div style={{ marginTop: '28px' }}>
           <button
             onClick={handleRunSimulation}
             disabled={isSimulating}
+            aria-label="Run deterministic cascade simulation"
             style={{
-              flex: 1,
+              width: '100%',
               background: 'linear-gradient(135deg, #00d4ff, #3b82f6)',
               border: 'none',
               borderRadius: '10px',
               padding: '14px 24px',
               color: '#000',
-              fontWeight: '800',
+              fontWeight: '900',
               fontSize: '14px',
               cursor: isSimulating ? 'not-allowed' : 'pointer',
               boxShadow: '0 0 25px rgba(0, 212, 255, 0.4)',

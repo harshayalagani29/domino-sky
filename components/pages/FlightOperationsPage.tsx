@@ -13,7 +13,6 @@ export default function FlightOperationsPage({ simulationResult }: FlightOperati
   const [statusFilter, setStatusFilter] = useState<'all' | 'on_time' | 'delayed' | 'cancelled'>('all');
   const [selectedFlight, setSelectedFlight] = useState<AffectedFlight | null>(null);
 
-  // Merge base dataset flights with simulation state
   const enrichedFlights = useMemo(() => {
     return FLIGHTS.map((f) => {
       if (simulationResult) {
@@ -61,19 +60,20 @@ export default function FlightOperationsPage({ simulationResult }: FlightOperati
       {/* Header & Controls */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
         <div>
-          <div style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)' }}>
+          <h2 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
             Flight Operations Schedule ({enrichedFlights.length} Flights)
-          </div>
+          </h2>
           <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '2px' }}>
             Real-time rotation tracking across 16 aircraft. Inspect delays, turnarounds, and upstream root causes.
           </div>
         </div>
 
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-          {/* Search box */}
+          {/* Search box with aria-label */}
           <input
             type="text"
             placeholder="Search Flight, City, Tail..."
+            aria-label="Filter flights by number, airport, or aircraft tail"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{
@@ -89,11 +89,12 @@ export default function FlightOperationsPage({ simulationResult }: FlightOperati
           />
 
           {/* Status filters */}
-          <div style={{ display: 'flex', background: 'var(--bg-card)', padding: '3px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+          <div role="group" aria-label="Status Filter" style={{ display: 'flex', background: 'var(--bg-card)', padding: '3px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
             {(['all', 'on_time', 'delayed', 'cancelled'] as const).map((filter) => (
               <button
                 key={filter}
                 onClick={() => setStatusFilter(filter)}
+                aria-pressed={statusFilter === filter}
                 style={{
                   background: statusFilter === filter ? 'var(--accent-blue)' : 'transparent',
                   color: statusFilter === filter ? '#fff' : 'var(--text-secondary)',
@@ -101,7 +102,7 @@ export default function FlightOperationsPage({ simulationResult }: FlightOperati
                   borderRadius: '6px',
                   padding: '6px 12px',
                   fontSize: '11px',
-                  fontWeight: '600',
+                  fontWeight: '700',
                   textTransform: 'uppercase',
                   cursor: 'pointer',
                   transition: 'all 0.15s',
@@ -114,21 +115,22 @@ export default function FlightOperationsPage({ simulationResult }: FlightOperati
         </div>
       </div>
 
-      {/* Main Table */}
+      {/* Main Table with semantic scope headers */}
       <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '12px', overflow: 'hidden' }}>
         <table className="data-table">
+          <caption className="sr-only">Schedule of all 70 flights with delays and aircraft rotation tracking</caption>
           <thead>
             <tr>
-              <th>Flight</th>
-              <th>Tail ID</th>
-              <th>Route</th>
-              <th>Sched Dep / Arr</th>
-              <th>Actual Dep / Arr</th>
-              <th>Delay</th>
-              <th>Pax</th>
-              <th>Status</th>
-              <th>Root Cause / Details</th>
-              <th>Action</th>
+              <th scope="col">Flight</th>
+              <th scope="col">Tail ID</th>
+              <th scope="col">Route</th>
+              <th scope="col">Sched Dep / Arr</th>
+              <th scope="col">Actual Dep / Arr</th>
+              <th scope="col">Delay</th>
+              <th scope="col">Pax</th>
+              <th scope="col">Status</th>
+              <th scope="col">Root Cause / Details</th>
+              <th scope="col">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -139,15 +141,15 @@ export default function FlightOperationsPage({ simulationResult }: FlightOperati
               return (
                 <tr key={flight.flight_id} style={{ cursor: 'pointer' }} onClick={() => setSelectedFlight(flight)}>
                   <td>
-                    <span style={{ fontWeight: '700', color: 'var(--accent-cyan)' }}>{flight.flight_id}</span>
+                    <span style={{ fontWeight: '800', color: 'var(--accent-cyan)' }}>{flight.flight_id}</span>
                   </td>
                   <td>
                     <span style={{ fontFamily: 'monospace', color: 'var(--text-secondary)', fontSize: '12px' }}>{flight.tail_id}</span>
                   </td>
                   <td>
-                    <span style={{ fontWeight: '600' }}>{flight.origin}</span>
+                    <span style={{ fontWeight: '700' }}>{flight.origin}</span>
                     <span style={{ color: 'var(--text-muted)', margin: '0 6px' }}>→</span>
-                    <span style={{ fontWeight: '600' }}>{flight.destination}</span>
+                    <span style={{ fontWeight: '700' }}>{flight.destination}</span>
                     <span style={{ fontSize: '10px', color: 'var(--text-muted)', display: 'block' }}>
                       {origAirport?.city} to {destAirport?.city}
                     </span>
@@ -168,15 +170,15 @@ export default function FlightOperationsPage({ simulationResult }: FlightOperati
                   </td>
                   <td>
                     {flight.delay_minutes > 0 ? (
-                      <span style={{ fontWeight: '700', color: flight.delay_minutes > 120 ? 'var(--status-red)' : 'var(--status-orange)' }}>
+                      <span style={{ fontWeight: '800', color: flight.delay_minutes > 120 ? 'var(--status-red)' : 'var(--status-orange)' }}>
                         +{flight.delay_minutes} min
                       </span>
                     ) : (
-                      <span style={{ color: 'var(--status-green)' }}>0 min</span>
+                      <span style={{ color: 'var(--status-green)', fontWeight: '700' }}>0 min</span>
                     )}
                   </td>
                   <td>
-                    <span style={{ fontWeight: '600' }}>{flight.pax}</span>
+                    <span style={{ fontWeight: '700' }}>{flight.pax}</span>
                     <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}> / 180</span>
                   </td>
                   <td>{getStatusBadge(flight.status, flight.delay_minutes)}</td>
@@ -189,13 +191,15 @@ export default function FlightOperationsPage({ simulationResult }: FlightOperati
                         e.stopPropagation();
                         setSelectedFlight(flight);
                       }}
+                      aria-label={`Inspect flight ${flight.flight_id}`}
                       style={{
                         background: 'rgba(0, 212, 255, 0.1)',
-                        border: '1px solid rgba(0, 212, 255, 0.3)',
+                        border: '1px solid rgba(0, 212, 255, 0.4)',
                         borderRadius: '6px',
                         padding: '4px 8px',
                         color: 'var(--accent-cyan)',
                         fontSize: '11px',
+                        fontWeight: '700',
                         cursor: 'pointer',
                       }}
                     >
@@ -212,6 +216,9 @@ export default function FlightOperationsPage({ simulationResult }: FlightOperati
       {/* Flight Detail Modal */}
       {selectedFlight && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-flight-id"
           style={{
             position: 'fixed',
             inset: 0,
@@ -239,7 +246,9 @@ export default function FlightOperationsPage({ simulationResult }: FlightOperati
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ fontSize: '22px', fontWeight: '800', color: 'var(--accent-cyan)' }}>{selectedFlight.flight_id}</span>
+                  <h3 id="modal-flight-id" style={{ fontSize: '22px', fontWeight: '900', color: 'var(--accent-cyan)', margin: 0 }}>
+                    {selectedFlight.flight_id}
+                  </h3>
                   {getStatusBadge(selectedFlight.status, selectedFlight.delay_minutes)}
                 </div>
                 <div style={{ fontSize: '14px', color: 'var(--text-secondary)', marginTop: '4px' }}>
@@ -248,6 +257,7 @@ export default function FlightOperationsPage({ simulationResult }: FlightOperati
               </div>
               <button
                 onClick={() => setSelectedFlight(null)}
+                aria-label="Close flight inspection dialog"
                 style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '20px', cursor: 'pointer' }}
               >
                 ✕
@@ -289,7 +299,7 @@ export default function FlightOperationsPage({ simulationResult }: FlightOperati
                 {selectedFlight.cause}
               </div>
               {selectedFlight.upstream_flight_id && (
-                <div style={{ fontSize: '11px', color: 'var(--status-yellow)', marginTop: '8px' }}>
+                <div style={{ fontSize: '11px', color: 'var(--status-yellow)', marginTop: '8px', fontWeight: '700' }}>
                   ⚡ Upstream Predecessor: Flight {selectedFlight.upstream_flight_id}
                 </div>
               )}

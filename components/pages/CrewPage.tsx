@@ -8,7 +8,6 @@ interface CrewPageProps {
 }
 
 export default function CrewPage({ simulationResult }: CrewPageProps) {
-  // Aggregate crew duty calculations
   const crewRoster = CREWS.map((crew) => {
     const crewFlights = FLIGHTS.filter((f) => crew.flight_ids.includes(f.flight_id));
     crewFlights.sort((a, b) => a.leg_order - b.leg_order);
@@ -18,7 +17,6 @@ export default function CrewPage({ simulationResult }: CrewPageProps) {
     const scheduledEndMins = lastFlight ? timeToMins(lastFlight.arr) : dutyStartMins;
     const scheduledDuty = scheduledEndMins - dutyStartMins;
 
-    // Simulation actuals
     let actualEndMins = scheduledEndMins;
     let actualDuty = scheduledDuty;
     let violation = false;
@@ -92,27 +90,28 @@ export default function CrewPage({ simulationResult }: CrewPageProps) {
       {/* Roster Table */}
       <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '12px', overflow: 'hidden' }}>
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-color)' }}>
-          <div style={{ fontSize: '14px', fontWeight: '700', color: 'var(--text-primary)' }}>
+          <h2 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-primary)', margin: 0 }}>
             Crew Duty Ledger &amp; Legal Compliance Monitoring
-          </div>
+          </h2>
           <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
             Detects crew duty violations when cascading flight delays push block arrivals past the 600-minute maximum duty window.
           </div>
         </div>
 
         <table className="data-table">
+          <caption className="sr-only">Roster of 16 crew assignments, duty hour utilization, and DGCA violations</caption>
           <thead>
             <tr>
-              <th>Crew ID</th>
-              <th>Assigned Tail</th>
-              <th>Home Base</th>
-              <th>Duty Start</th>
-              <th>Sched End</th>
-              <th>Actual End</th>
-              <th>Duty Total / Max</th>
-              <th>Duty Bar</th>
-              <th>Compliance Status</th>
-              <th>Diagnostic / Replacement Action</th>
+              <th scope="col">Crew ID</th>
+              <th scope="col">Assigned Tail</th>
+              <th scope="col">Home Base</th>
+              <th scope="col">Duty Start</th>
+              <th scope="col">Sched End</th>
+              <th scope="col">Actual End</th>
+              <th scope="col">Duty Total / Max</th>
+              <th scope="col">Duty Bar</th>
+              <th scope="col">Compliance Status</th>
+              <th scope="col">Diagnostic / Replacement Action</th>
             </tr>
           </thead>
           <tbody>
@@ -121,13 +120,13 @@ export default function CrewPage({ simulationResult }: CrewPageProps) {
               return (
                 <tr key={crew.crew_id}>
                   <td>
-                    <span style={{ fontWeight: '700', color: 'var(--accent-cyan)' }}>{crew.crew_id}</span>
+                    <span style={{ fontWeight: '800', color: 'var(--accent-cyan)' }}>{crew.crew_id}</span>
                   </td>
                   <td>
-                    <span style={{ fontFamily: 'monospace', fontWeight: '600' }}>{crew.tail_id}</span>
+                    <span style={{ fontFamily: 'monospace', fontWeight: '700' }}>{crew.tail_id}</span>
                   </td>
                   <td>
-                    <span style={{ fontWeight: '600' }}>{crew.base}</span>
+                    <span style={{ fontWeight: '700' }}>{crew.base}</span>
                     <span style={{ fontSize: '10px', color: 'var(--text-muted)', display: 'block' }}>{ap?.city}</span>
                   </td>
                   <td>
@@ -142,13 +141,20 @@ export default function CrewPage({ simulationResult }: CrewPageProps) {
                     </span>
                   </td>
                   <td>
-                    <span style={{ fontWeight: '700', color: crew.violation ? 'var(--status-red)' : 'var(--text-primary)' }}>
+                    <span style={{ fontWeight: '800', color: crew.violation ? 'var(--status-red)' : 'var(--text-primary)' }}>
                       {crew.actual_duty}m
                     </span>
                     <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}> / {crew.max_duty}m</span>
                   </td>
                   <td style={{ width: '130px' }}>
-                    <div style={{ height: '6px', background: 'var(--border-color)', borderRadius: '3px', overflow: 'hidden' }}>
+                    <div
+                      role="progressbar"
+                      aria-valuenow={crew.utilizationPct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`Crew ${crew.crew_id} duty utilization ${crew.utilizationPct}%`}
+                      style={{ height: '6px', background: 'var(--border-color)', borderRadius: '3px', overflow: 'hidden' }}
+                    >
                       <div
                         style={{
                           height: '100%',
